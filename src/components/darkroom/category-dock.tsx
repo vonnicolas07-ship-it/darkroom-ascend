@@ -1,6 +1,6 @@
 
 import { motion } from 'framer-motion'
-import { Flashlight, Sun } from 'lucide-react'
+import { Flashlight, Sparkles, Sun, Swords } from 'lucide-react'
 import { FILTERS, type Filter } from '@/lib/archive'
 import { IOS_SPRING } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -11,12 +11,16 @@ export function CategoryDock({
   savedCount,
   spotlight,
   onToggleSpotlight,
+  mode,
+  onMode,
 }: {
   filter: Filter
   onFilter: (f: Filter) => void
   savedCount: number
   spotlight: boolean
   onToggleSpotlight: () => void
+  mode: 'grid' | 'crews' | 'drops'
+  onMode: (m: 'grid' | 'crews' | 'drops') => void
 }) {
   return (
     <nav
@@ -26,12 +30,12 @@ export function CategoryDock({
       <div className="flex max-w-full items-center gap-1 rounded-full border border-foreground/10 bg-surface/70 p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-2xl">
         <ul className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
           {FILTERS.map((f) => {
-            const selected = filter === f.id
+            const selected = mode === 'grid' && filter === f.id
             return (
               <li key={f.id} className="shrink-0">
                 <button
                   type="button"
-                  onClick={() => onFilter(f.id)}
+                  onClick={() => { onFilter(f.id); onMode('grid') }}
                   aria-pressed={selected}
                   className={cn(
                     'relative flex h-9 items-center rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
@@ -46,7 +50,7 @@ export function CategoryDock({
                     />
                   )}
                   <span className="relative">
-                    {f.label}
+                    {f.id === 'saved' ? 'The Vault' : f.label}
                     {f.id === 'saved' && savedCount > 0 ? ` · ${savedCount}` : ''}
                   </span>
                 </button>
@@ -54,6 +58,16 @@ export function CategoryDock({
             )
           })}
         </ul>
+        <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-foreground/15" />
+        {([['crews', 'Crews', Swords], ['drops', 'Drops', Sparkles]] as const).map(([id, label, Icon]) => (
+          <button key={id} type="button" onClick={() => onMode(mode === id ? 'grid' : id)} aria-pressed={mode === id}
+            className={cn('relative flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
+              mode === id ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>
+            {mode === id && <motion.span layoutId="dock-mode-pill" transition={IOS_SPRING} className="absolute inset-0 rounded-full bg-foreground" />}
+            <Icon className="relative size-3.5" aria-hidden="true" />
+            <span className="relative hidden sm:inline">{label}</span>
+          </button>
+        ))}
         <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-foreground/15" />
         <button
           type="button"

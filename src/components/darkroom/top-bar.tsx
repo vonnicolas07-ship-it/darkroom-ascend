@@ -1,16 +1,19 @@
 
 import { Plus, Search } from 'lucide-react'
+import { TierBadge } from './tier-badge'
 
 export function TopBar({
   query,
   onQuery,
   count,
   onPin,
+  xp,
 }: {
   query: string
   onQuery: (q: string) => void
   count: number
   onPin: () => void
+  xp: number
 }) {
   return (
     <header className="sticky top-0 z-40 bg-background/60 backdrop-blur-xl">
@@ -32,13 +35,14 @@ export function TopBar({
             className="h-10 w-full rounded-full border border-foreground/10 bg-surface/70 pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-safelight/60"
           />
         </label>
+        <TierBadge xp={xp} />
         <button
           type="button"
           onClick={onPin}
           className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-opacity hover:opacity-85"
         >
           <Plus className="size-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Pin / Submit</span>
+          <span className="hidden sm:inline">Pin artifact</span>
           <span className="sm:hidden">Pin</span>
         </button>
       </div>

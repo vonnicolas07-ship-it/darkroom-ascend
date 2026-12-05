@@ -8,6 +8,7 @@ import { DarkroomGrid } from './darkroom-grid'
 import { CategoryDock } from './category-dock'
 import { PinDetail } from './pin-detail'
 import { SubmitModal } from './submit-modal'
+import { CrewsView, DropsView } from './views'
 
 export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
   const [pins, setPins] = useState(initialPins)
@@ -17,6 +18,20 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
   const [submitOpen, setSubmitOpen] = useState(false)
   const [saved, setSaved] = useState<Set<string>>(new Set())
   const [spotlight, setSpotlight] = useState(true)
+  const [mode, setMode] = useState<'grid' | 'crews' | 'drops'>('grid')
+  const [xp, setXp] = useState(2450)
+  const addXp = useCallback((n: number) => setXp((x) => x + n), [])
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('ascend:vault')
+      if (raw) setSaved(new Set(JSON.parse(raw) as string[]))
+      const x = Number(localStorage.getItem('ascend:xp'))
+      if (x) setXp(x)
+    } catch {}
+  }, [])
+  useEffect(() => { localStorage.setItem('ascend:vault', JSON.stringify([...saved])) }, [saved])
+  useEffect(() => { localStorage.setItem('ascend:xp', String(xp)) }, [xp])
 
   useEffect(() => {
     if (!window.matchMedia('(hover: hover)').matches) setSpotlight(false)
@@ -55,10 +70,13 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
     <MotionConfig transition={IOS_SPRING} reducedMotion="user">
       <LayoutGroup>
         <div className="min-h-dvh">
-          <TopBar query={query} onQuery={setQuery} count={pins.length} onPin={() => setSubmitOpen(true)} />
+          <TopBar query={query} onQuery={setQuery} count={pins.length} onPin={() => setSubmitOpen(true)} xp={xp} />
 
           <main className="mx-auto max-w-[1500px] px-6 pb-40 pt-10 md:px-14 md:pt-16">
             <h1 className="sr-only">ascend — a darkroom archive for niche culture</h1>
+            {mode === 'crews' && <CrewsView onXp={addXp} />}
+            {mode === 'drops' && <DropsView onXp={addXp} />}
+            {mode === 'grid' && (<>
             <p className="mb-10 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground md:mb-14">
               {spotlight
                 ? 'Move through the dark. Whatever sits under your light comes forward.'
@@ -68,9 +86,10 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
             {visible.length === 0 && (
               <p className="py-32 text-center text-xs uppercase tracking-[0.25em] text-muted-foreground">
                 {filter === 'saved' && saved.size === 0
-                  ? 'Nothing pinned yet. Open a tile and pin it.' : 'Nothing in the dark matches that.'}
+                  ? 'Your Vault is empty. Open a tile and save it.' : 'Nothing in the dark matches that.'}
               </p>
             )}
+            </>)}
           </main>
 
           <CategoryDock
@@ -79,6 +98,8 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
             savedCount={saved.size}
             spotlight={spotlight}
             onToggleSpotlight={() => setSpotlight((s) => !s)}
+            mode={mode}
+            onMode={setMode}
           />
 
           <AnimatePresence>
@@ -91,6 +112,8 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
                 onToggleSaved={() => toggleSaved(openPin.id)}
                 onOpen={setOpenId}
                 onClose={close}
+                xp={xp}
+                onXp={addXp}
               />
             )}
           </AnimatePresence>
@@ -100,6 +123,8 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
             onClose={() => setSubmitOpen(false)}
             onSubmit={(pin) => {
               setPins((prev) => [pin, ...prev])
+              addXp(100)
+              setMode('grid')
               setFilter('all')
               setQuery('')
               setSubmitOpen(false)

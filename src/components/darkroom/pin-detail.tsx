@@ -1,7 +1,8 @@
 
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { Bookmark, BookmarkCheck, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeftRight, BadgeCheck, Bookmark, BookmarkCheck, ThumbsUp, X } from 'lucide-react'
+import { VOTES_NEEDED, metaFor, tierFor, tradeFee } from '@/lib/ascend'
 import { CATEGORY_LABEL, type Pin } from '@/lib/archive'
 import { IOS_SPRING } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -14,6 +15,8 @@ export function PinDetail({
   onToggleSaved,
   onOpen,
   onClose,
+  xp,
+  onXp,
 }: {
   pin: Pin
   related: Pin[]
@@ -21,7 +24,16 @@ export function PinDetail({
   onToggleSaved: () => void
   onOpen: (id: string) => void
   onClose: () => void
+  xp: number
+  onXp: (n: number) => void
 }) {
+  const meta = metaFor(pin)
+  const [voted, setVoted] = useState(false)
+  const [trade, setTrade] = useState<'closed' | 'open' | 'sent'>('closed')
+  useEffect(() => { setVoted(false); setTrade('closed') }, [pin.id])
+  const votes = Math.min(VOTES_NEEDED, meta.votes + (voted ? 1 : 0))
+  const verified = votes >= VOTES_NEEDED || meta.scarcity >= 90
+  const fee = tradeFee(xp)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -100,6 +112,35 @@ export function PinDetail({
             </div>
             <p className="text-pretty text-[15px] leading-relaxed text-foreground/80">{pin.note}</p>
 
+
+            <div className="flex items-center gap-2">
+              {verified ? (
+                <span className="flex items-center gap-1.5 rounded-full bg-verified/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-verified">
+                  <BadgeCheck className="size-3.5" aria-hidden="true" />Verified for trade
+                </span>
+              ) : (
+                <span className="rounded-full bg-safelight/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-safelight tabular-nums">
+                  Community voting · {votes}/{VOTES_NEEDED}
+                </span>
+              )}
+            </div>
+
+            <dl className="grid grid-cols-2 border-t border-l border-foreground/10 text-sm">
+              {([
+                ['Year', String(meta.year)],
+                ['Origin', meta.origin],
+                ['Edition', meta.edition],
+                ['Scarcity', `${meta.scarcity}/100`],
+                ['Est. value', `$${meta.value.toLocaleString()}`],
+                ['Provenance', `${3 + (meta.scarcity % 4)} owners`],
+              ] as const).map(([k, v]) => (
+                <div key={k} className="border-b border-r border-foreground/10 px-3 py-2.5">
+                  <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{k}</dt>
+                  <dd className="mt-0.5 tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+
             {pin.credit && (
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {'Photo: '}
@@ -115,12 +156,13 @@ export function PinDetail({
               </p>
             )}
 
+            <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={onToggleSaved}
               aria-pressed={saved}
               className={cn(
-                'flex h-12 items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.2em] transition-colors',
+                'col-span-2 flex h-12 items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.2em] transition-colors',
                 saved ? 'bg-safelight text-background' : 'bg-foreground text-background hover:opacity-90',
               )}
             >
@@ -129,8 +171,17 @@ export function PinDetail({
               ) : (
                 <Bookmark className="size-4" aria-hidden="true" />
               )}
-              {saved ? 'Pinned to board' : 'Pin to board'}
+              {saved ? 'In your Vault' : 'Save to Vault'}
             </button>
+              <button type="button" disabled={voted || verified} onClick={() => { setVoted(true); onXp(5) }}
+                className="flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 text-[10px] font-semibold uppercase tracking-[0.18em] hover:bg-foreground/5 disabled:opacity-50">
+                <ThumbsUp className="size-3.5" aria-hidden="true" />{voted ? 'Voted · +5 XP' : 'Vote niche'}
+              </button>
+              <button type="button" disabled={!verified} onClick={() => setTrade('open')}
+                className="flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 text-[10px] font-semibold uppercase tracking-[0.18em] hover:bg-foreground/5 disabled:opacity-40">
+                <ArrowLeftRight className="size-3.5" aria-hidden="true" />Propose trade
+              </button>
+            </div>
           </div>
 
           {related.length > 0 && (
@@ -160,6 +211,35 @@ export function PinDetail({
             </section>
           )}
         </motion.div>
+
+        <AnimatePresence>
+          {trade !== 'closed' && (
+            <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+              className="absolute inset-x-0 bottom-0 z-10 rounded-t-3xl border-t border-foreground/10 bg-surface p-6 md:p-8">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-display text-2xl uppercase">Escrow trade</h3>
+                <button type="button" aria-label="Close trade" onClick={() => setTrade('closed')} className="flex size-9 items-center justify-center rounded-full bg-foreground/5"><X className="size-4" aria-hidden="true" /></button>
+              </div>
+              {trade === 'sent' ? (
+                <p className="text-sm text-verified">Offer sent. Your item and theirs are held in escrow until both sides confirm.</p>
+              ) : (
+                <>
+                  <ol className="mb-4 flex flex-col gap-2 border-l border-foreground/15 pl-4 text-xs text-muted-foreground">
+                    <li>{meta.year} · Origin {meta.origin}</li>
+                    <li>Verified by community vote and Gatekeeper review</li>
+                    <li>Held by current owner · {meta.edition}</li>
+                  </ol>
+                  <p className="mb-4 text-sm">
+                    Fee: <b className={fee === 0 ? 'text-verified' : ''}>{fee === 0 ? '0%' : `${fee * 100}%`}</b>
+                    <span className="text-muted-foreground"> · {fee === 0 ? `${tierFor(xp).tier.name} perk` : 'Reach Gold for 0% fees'}</span>
+                  </p>
+                  <button type="button" onClick={() => { setTrade('sent'); onXp(40) }}
+                    className="h-12 w-full rounded-full bg-foreground text-xs font-semibold uppercase tracking-[0.2em] text-background">Send offer from my Vault</button>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
