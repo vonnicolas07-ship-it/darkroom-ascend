@@ -8,10 +8,10 @@ export type Pin = {
   title: string
   tag: string
   note: string
-  image?: string
-  imageAlt?: string
-  quote?: string
-  attribution?: string
+  image?: string | undefined
+  imageAlt?: string | undefined
+  quote?: string | undefined
+  attribution?: string | undefined
   credit?: Credit
 }
 

@@ -82,7 +82,7 @@ export function DarkroomGrid({
         t.el.style.transform = `scale(${t.s.toFixed(4)})`
         t.el.style.opacity = Math.min(1, Math.max(0, t.o)).toFixed(3)
         t.el.style.zIndex = String(Math.round(t.s * 100))
-        t.el.dataset.lit = t.o > 0.8 ? 'true' : 'false'
+        t.el.dataset['lit'] = t.o > 0.8 ? 'true' : 'false'
       }
       raf = requestAnimationFrame(frame)
     }
