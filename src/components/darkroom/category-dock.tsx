@@ -1,0 +1,78 @@
+
+import { motion } from 'framer-motion'
+import { Flashlight, Sun } from 'lucide-react'
+import { FILTERS, type Filter } from '@/lib/archive'
+import { IOS_SPRING } from '@/lib/motion'
+import { cn } from '@/lib/utils'
+
+export function CategoryDock({
+  filter,
+  onFilter,
+  savedCount,
+  spotlight,
+  onToggleSpotlight,
+}: {
+  filter: Filter
+  onFilter: (f: Filter) => void
+  savedCount: number
+  spotlight: boolean
+  onToggleSpotlight: () => void
+}) {
+  return (
+    <nav
+      aria-label="Categories"
+      className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-3"
+    >
+      <div className="flex max-w-full items-center gap-1 rounded-full border border-foreground/10 bg-surface/70 p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-2xl">
+        <ul className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
+          {FILTERS.map((f) => {
+            const selected = filter === f.id
+            return (
+              <li key={f.id} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onFilter(f.id)}
+                  aria-pressed={selected}
+                  className={cn(
+                    'relative flex h-9 items-center rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
+                    selected ? 'text-background' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="dock-pill"
+                      transition={IOS_SPRING}
+                      className="absolute inset-0 rounded-full bg-foreground"
+                    />
+                  )}
+                  <span className="relative">
+                    {f.label}
+                    {f.id === 'saved' && savedCount > 0 ? ` · ${savedCount}` : ''}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-foreground/15" />
+        <button
+          type="button"
+          onClick={onToggleSpotlight}
+          aria-pressed={spotlight}
+          aria-label={spotlight ? 'Spotlight mode on. Switch to ambient mode' : 'Ambient mode on. Switch to spotlight mode'}
+          className={cn(
+            'flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
+            spotlight ? 'bg-safelight/15 text-safelight' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {spotlight ? (
+            <Flashlight className="size-3.5" aria-hidden="true" />
+          ) : (
+            <Sun className="size-3.5" aria-hidden="true" />
+          )}
+          <span className="hidden sm:inline">{spotlight ? 'Spotlight' : 'Ambient'}</span>
+        </button>
+      </div>
+    </nav>
+  )
+}

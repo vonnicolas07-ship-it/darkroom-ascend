@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Darkroom grid
+- Tile lens (scale/opacity) is driven by one requestAnimationFrame loop in `darkroom-grid.tsx` writing styles directly, not per-tile React state or motion values — keeps 120fps with many tiles.
+- Archive images are Lovable asset pointers in `src/assets/archive`; `src/lib/archive.ts` holds their URLs.
