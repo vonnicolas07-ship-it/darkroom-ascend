@@ -1,6 +1,8 @@
 export type Category = 'sound' | 'writings' | 'spaces' | 'objects' | 'cinema'
 
-export type Credit = { author: string; license: string; source: string }
+export type Credit = { author: string; license: string; source: string; label?: string }
+export type DiscoverySource = 'Pinterest' | 'Instagram' | 'Are.na' | 'Wikimedia' | 'Community'
+export type SourceRef = { label: DiscoverySource; url?: string }
 
 export type Pin = {
   id: string
@@ -13,6 +15,10 @@ export type Pin = {
   quote?: string | undefined
   attribution?: string | undefined
   credit?: Credit
+  source?: SourceRef
+  creatorId?: string
+  /** Original artifact identity for an endlessly recurated catalog tile. */
+  sourceId?: string
 }
 
 export type Filter = 'all' | Category | 'saved'

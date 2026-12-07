@@ -35,7 +35,7 @@ export function DarkroomTile({
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-full border border-foreground/15 bg-background/80 px-2 py-0.5 text-[7px] font-semibold uppercase tracking-[0.22em] text-foreground opacity-0 backdrop-blur-md transition duration-300 group-data-[lit=true]:translate-y-0 group-data-[lit=true]:opacity-100"
       >
-        {pin.tag}
+        {pin.source ? `${pin.source.label} · ` : ''}{pin.tag}
       </span>
     </button>
   )

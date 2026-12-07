@@ -41,6 +41,24 @@ export function tradeFee(xp: number) {
 
 export const VOTES_NEEDED = 20
 
+export type VerificationStage = 'community' | 'review' | 'verified'
+export function verificationStage(votes: number, gatekeeperApproved: boolean): VerificationStage {
+  if (votes >= VOTES_NEEDED && gatekeeperApproved) return 'verified'
+  if (votes >= VOTES_NEEDED) return 'review'
+  return 'community'
+}
+
+/** Haversine distance, used by the prototype's location-gated IRL drops. */
+export function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const radians = (degrees: number) => degrees * Math.PI / 180
+  const dLat = radians(b.lat - a.lat)
+  const dLng = radians(b.lng - a.lng)
+  const lat1 = radians(a.lat)
+  const lat2 = radians(b.lat)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
+}
+
 function hash(s: string) {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
@@ -90,6 +108,11 @@ export const DROPS: Drop[] = [
   { id: 'd4', name: 'Leica M6 profile skin', kind: 'Digital', edition: 1000, left: 0, price: 4, tier: 'Bronze', image: IMG.leica, at: 'Sold out' },
   { id: 'd5', name: 'Tokyo listening-bar map', kind: 'Digital', edition: 250, left: 88, price: 9, tier: 'Platinum', image: IMG.tokyo, at: 'Live now' },
   { id: 'd6', name: '35mm contact sheet print', kind: 'Physical', edition: 80, left: 80, price: 45, tier: 'Diamond', image: IMG.film, at: 'Sun 18:00 WAT' },
+]
+
+export type GeoDrop = { id: string; name: string; venue: string; city: string; lat: number; lng: number; radius: number; edition: number; left: number; image: string }
+export const GEO_DROPS: GeoDrop[] = [
+  { id: 'lagos-irl', name: 'Listening Room field kit', venue: 'National Theatre pop-up', city: 'Lagos', lat: 6.4761, lng: 3.3678, radius: 250, edition: 60, left: 18, image: IMG.lagos },
 ]
 
 export const CREW_FEED = [

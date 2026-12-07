@@ -1,6 +1,6 @@
 
 import { motion } from 'framer-motion'
-import { Flashlight, Sparkles, Sun, Swords } from 'lucide-react'
+import { Flashlight, Globe2, Sparkles, Sun, Swords } from 'lucide-react'
 import { FILTERS, type Filter } from '@/lib/archive'
 import { IOS_SPRING } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -19,15 +19,15 @@ export function CategoryDock({
   savedCount: number
   spotlight: boolean
   onToggleSpotlight: () => void
-  mode: 'grid' | 'crews' | 'drops'
-  onMode: (m: 'grid' | 'crews' | 'drops') => void
+  mode: 'grid' | 'crews' | 'drops' | 'worlds'
+  onMode: (m: 'grid' | 'crews' | 'drops' | 'worlds') => void
 }) {
   return (
     <nav
       aria-label="Categories"
       className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-3"
     >
-      <div className="flex max-w-full items-center gap-1 rounded-full border border-foreground/10 bg-surface/70 p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-2xl">
+      <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-foreground/10 bg-surface/70 p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-2xl">
         <ul className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
           {FILTERS.map((f) => {
             const selected = mode === 'grid' && filter === f.id
@@ -59,7 +59,7 @@ export function CategoryDock({
           })}
         </ul>
         <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-foreground/15" />
-        {([['crews', 'Crews', Swords], ['drops', 'Drops', Sparkles]] as const).map(([id, label, Icon]) => (
+        {([['worlds', 'Worlds', Globe2], ['crews', 'Crews', Swords], ['drops', 'Drops', Sparkles]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" onClick={() => onMode(mode === id ? 'grid' : id)} aria-pressed={mode === id}
             className={cn('relative flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
               mode === id ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>

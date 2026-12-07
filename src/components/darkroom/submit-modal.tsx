@@ -68,6 +68,7 @@ export function SubmitModal({
       imageAlt: image ? title : undefined,
       quote: image ? undefined : text,
       attribution: image ? undefined : title,
+      source: { label: 'Community' },
     })
     e.currentTarget.reset()
   }
