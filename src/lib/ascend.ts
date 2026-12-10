@@ -73,9 +73,9 @@ export function metaFor(pin: Pin): Meta {
   const h = hash(pin.id)
   const yearMatch = pin.tag.match(/(1[89]\d\d|20\d\d)/)
   return {
-    year: yearMatch ? Number(yearMatch[1]) : 1960 + (h % 60),
+    year: pin.year ?? (yearMatch ? Number(yearMatch[1]) : 1960 + (h % 60)),
     origin: ORIGINS[h % ORIGINS.length]!,
-    edition: h % 3 === 0 ? `1 of ${100 + (h % 900)}` : h % 3 === 1 ? 'First pressing' : 'Archive copy',
+    edition: pin.edition ?? (h % 3 === 0 ? `1 of ${100 + (h % 900)}` : h % 3 === 1 ? 'First pressing' : 'Archive copy'),
     scarcity: 62 + (h % 38),
     value: 40 + (h % 46) * 25,
     votes: 11 + (h % 12),

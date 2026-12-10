@@ -60,7 +60,7 @@ export function CategoryDock({
         </ul>
         <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-foreground/15" />
         {([['worlds', 'Worlds', Globe2], ['crews', 'Crews', Swords], ['drops', 'Drops', Sparkles]] as const).map(([id, label, Icon]) => (
-          <button key={id} type="button" onClick={() => onMode(mode === id ? 'grid' : id)} aria-pressed={mode === id}
+          <button key={id} type="button" aria-label={label} onClick={() => onMode(mode === id ? 'grid' : id)} aria-pressed={mode === id}
             className={cn('relative flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
               mode === id ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>
             {mode === id && <motion.span layoutId="dock-mode-pill" transition={IOS_SPRING} className="absolute inset-0 rounded-full bg-foreground" />}

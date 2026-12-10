@@ -17,6 +17,9 @@ export type Pin = {
   credit?: Credit
   source?: SourceRef
   creatorId?: string
+  year?: number | undefined
+  edition?: string | undefined
+  provenance?: string | undefined
   /** Original artifact identity for an endlessly recurated catalog tile. */
   sourceId?: string
 }

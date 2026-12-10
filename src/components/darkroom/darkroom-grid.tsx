@@ -109,7 +109,7 @@ export function DarkroomGrid({
         <DarkroomTile
           key={pin.id}
           pin={pin}
-          saved={saved.has(pin.id)}
+          saved={saved.has(pin.sourceId ?? pin.id)}
           onOpen={onOpen}
           onFocusTile={(el) => {
             focusPoint.current = el ? { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 } : null

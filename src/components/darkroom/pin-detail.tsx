@@ -106,7 +106,7 @@ export function PinDetail({
             <dl className="grid grid-cols-2 border-l border-t border-foreground/10 text-sm">
               {([
                 ['Year', String(meta.year)], ['Origin', meta.origin], ['Edition', meta.edition], ['Scarcity', `${meta.scarcity}/100`],
-                ['Est. value', `$${meta.value.toLocaleString()}`], ['Provenance', `${3 + (meta.scarcity % 4)} owners`],
+                ['Est. value', `$${meta.value.toLocaleString()}`], ['Provenance', pin.provenance ?? `${3 + (meta.scarcity % 4)} owners`],
               ] as const).map(([key, value]) => <div key={key} className="border-b border-r border-foreground/10 px-3 py-2.5"><dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{key}</dt><dd className="mt-0.5 tabular-nums">{value}</dd></div>)}
             </dl>
 

@@ -75,7 +75,7 @@ export function DarkroomApp({ initialPins }: { initialPins: Pin[] }) {
     }, { rootMargin: '700px 0px' })
     observer.observe(target)
     return () => observer.disconnect()
-  }, [canLoadMore, filtered.length])
+  }, [canLoadMore, filtered.length, limit])
 
   const openPin = visible.find((pin) => pin.id === openId) ?? pins.find((pin) => pin.id === openId) ?? null
   const openIdentity = openPin?.sourceId ?? openPin?.id ?? null
