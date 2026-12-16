@@ -8,6 +8,7 @@ import { IOS_SPRING } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { SourceLink } from './discovery'
 import { TileFace } from './tile-face'
+import { LiquidHeart, MorphAction } from '../playground/motion-controls'
 
 export function PinDetail({
   pin,
@@ -114,7 +115,7 @@ export function PinDetail({
 
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={onToggleSaved} aria-pressed={saved} className={cn('col-span-2 flex h-12 items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.2em] transition-colors', saved ? 'bg-safelight text-background' : 'bg-foreground text-background hover:opacity-90')}>
-                {saved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}{saved ? 'In your Vault' : 'Save to Vault'}
+                <LiquidHeart filled={saved} />{saved ? 'In your Vault' : 'Save to Vault'}
               </button>
               <button type="button" disabled={voted || stage !== 'community'} onClick={() => { setVoted(true); onXp(5) }} className="flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 text-[10px] font-semibold uppercase tracking-[0.18em] hover:bg-foreground/5 disabled:opacity-50">
                 <ThumbsUp className="size-3.5" />{voted ? 'Voted · +5 XP' : stage === 'community' ? 'Vote niche' : 'Voting complete'}
@@ -134,7 +135,7 @@ export function PinDetail({
           {trade === 'sent' ? <p className="text-sm text-verified">Offer sent. Your item and theirs are held in escrow until both sides confirm.</p> : <>
             <ol className="mb-4 flex flex-col gap-2 border-l border-foreground/15 pl-4 text-xs text-muted-foreground"><li>{meta.year} · Origin {meta.origin}</li><li>Verified by community vote and Gatekeeper review</li><li>Held by current owner · {meta.edition}</li></ol>
             <p className="mb-4 text-sm">Fee: <b className={fee === 0 ? 'text-verified' : ''}>{fee === 0 ? '0%' : `${fee * 100}%`}</b><span className="text-muted-foreground"> · {fee === 0 ? `${tierFor(xp).tier.name} perk` : 'Reach Gold for 0% fees'}</span></p>
-            <button type="button" onClick={() => { setTrade('sent'); onXp(40) }} className="h-12 w-full rounded-full bg-foreground text-xs font-semibold uppercase tracking-[0.2em] text-background">Send offer from my Vault</button>
+            <MorphAction label="Send offer from my Vault" onComplete={() => { setTrade('sent'); onXp(40) }} />
           </>}
         </motion.div>}</AnimatePresence>
       </div>

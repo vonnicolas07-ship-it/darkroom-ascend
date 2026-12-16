@@ -45,7 +45,7 @@ export function CategoryDock({
                   {selected && (
                     <motion.span
                       layoutId="dock-pill"
-                      transition={IOS_SPRING}
+                      transition={{ type: 'spring', stiffness: 420, damping: 24, mass: 0.8 }}
                       className="absolute inset-0 rounded-full bg-foreground"
                     />
                   )}
@@ -79,6 +79,9 @@ export function CategoryDock({
             spotlight ? 'bg-safelight/15 text-safelight' : 'text-muted-foreground hover:text-foreground',
           )}
         >
+          <span aria-hidden="true" className="relative h-4 w-7 rounded-full bg-foreground/15">
+            <motion.span className="absolute left-0.5 top-0.5 size-3 rounded-full bg-current" animate={{ x: spotlight ? 12 : 0, scaleX: [1, 1.35, 0.9, 1], scaleY: [1, 0.82, 1.08, 1] }} transition={{ x: IOS_SPRING, scaleX: { duration: 0.4 }, scaleY: { duration: 0.4 } }} />
+          </span>
           {spotlight ? (
             <Flashlight className="size-3.5" aria-hidden="true" />
           ) : (

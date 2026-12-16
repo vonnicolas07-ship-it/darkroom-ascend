@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Archive, FolderPlus, Move, X } from 'lucide-react'
 import type { Pin } from '@/lib/archive'
+import { HoldConfirm, OriginSelect } from '../playground/motion-controls'
 
 const DEFAULT_BOARDS: Record<string, string[]> = {
   'Late-night sound': [],
@@ -83,11 +84,8 @@ export function VaultView({ pins, onOpen, onRemove }: { pins: Pin[]; onOpen: (id
                 {pin.image ? <img src={pin.image} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center bg-foreground text-background"><Archive className="size-4" /></span>}
               </button>
               <button type="button" onClick={() => onOpen(pin.id)} className="min-w-0 flex-1 text-left"><span className="block truncate text-sm font-medium">{pin.title}</span><span className="block truncate text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{pin.tag}</span></button>
-              <label className="sr-only" htmlFor={`board-${pin.id}`}>Board for {pin.title}</label>
-              <select id={`board-${pin.id}`} value={current} onChange={(event) => assign(pin.id, event.target.value)} className="h-9 max-w-36 rounded-full border border-foreground/15 bg-background px-3 text-xs text-foreground">
-                <option value="">Unfiled</option>{names.map((board) => <option key={board} value={board}>{board}</option>)}
-              </select>
-              <button type="button" aria-label={`Remove ${pin.title} from Vault`} onClick={() => { onRemove(pin.id); assign(pin.id, '') }} className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"><X className="size-4" /></button>
+              <OriginSelect label={`Board for ${pin.title}`} value={current} options={names} onChange={(value) => assign(pin.id, value)} />
+              <HoldConfirm label={`Hold to remove ${pin.title} from Vault`} onConfirm={() => { onRemove(pin.id); assign(pin.id, '') }} className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"><X className="size-4" /></HoldConfirm>
             </li>
           })}
         </ul>

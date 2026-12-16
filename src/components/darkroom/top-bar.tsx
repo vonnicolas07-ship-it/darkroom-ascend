@@ -1,6 +1,7 @@
 
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { TierBadge } from './tier-badge'
+import { MagneticButton, UnrollingSearch, VelocityBadge } from '../playground/motion-controls'
 
 export function TopBar({
   query,
@@ -24,27 +25,16 @@ export function TopBar({
             Darkroom · {count} pins
           </span>
         </div>
-        <label className="relative ml-auto flex w-full max-w-md items-center">
-          <span className="sr-only">Search the archive</span>
-          <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-            placeholder="Search Baldwin, brutalism, 35mm…"
-            className="h-10 w-full rounded-full border border-foreground/10 bg-surface/70 pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-safelight/60"
-          />
-        </label>
-        <TierBadge xp={xp} />
-        <button
-          type="button"
+        <UnrollingSearch query={query} onQuery={onQuery} />
+        <VelocityBadge><TierBadge xp={xp} /></VelocityBadge>
+        <MagneticButton
           onClick={onPin}
           className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-opacity hover:opacity-85"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Pin artifact</span>
           <span className="sm:hidden">Pin</span>
-        </button>
+        </MagneticButton>
       </div>
     </header>
   )

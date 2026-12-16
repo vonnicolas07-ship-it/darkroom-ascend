@@ -32,3 +32,7 @@ use the editor.
 ## Darkroom grid
 - Tile lens (scale/opacity) is driven by one requestAnimationFrame loop in `darkroom-grid.tsx` writing styles directly, not per-tile React state or motion values — keeps 120fps with many tiles.
 - Archive images are Lovable asset pointers in `src/assets/archive`; `src/lib/archive.ts` holds their URLs.
+
+## Tactile controls
+- Keep shared motion controls in `src/components/playground/motion-controls.tsx` and apply them to existing ascend actions, so their behavior stays consistent without a separate showcase route.
+- Hold-to-remove requires an uninterrupted 1200 ms press; cancel timers on release, blur, cancellation and unmount to prevent accidental removal.
